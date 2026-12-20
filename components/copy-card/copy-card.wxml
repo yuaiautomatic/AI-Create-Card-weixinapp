@@ -1,0 +1,23 @@
+<view class="cc {{recommended ? 'cc--recommended' : ''}} {{manage ? 'cc--manage' : ''}} {{selected ? 'cc--selected' : ''}}" bindtap="onCardTap">
+  <view class="cc__head">
+    <view class="cc__title-wrap">
+      <view wx:if="{{manage}}" class="cc__check {{selected ? 'cc__check--on' : ''}}">{{selected ? '✓' : ''}}</view>
+      <text wx:if="{{recommended}}" class="cc__badge">最推荐</text>
+      <text class="cc__title">{{title}}</text>
+    </view>
+    <text wx:if="{{score}}" class="cc__score">{{score}} 分</text>
+  </view>
+  <text class="cc__meta">{{meta || styleLabel}}<text wx:if="{{reason}}"> · {{reason}}</text></text>
+  <view class="cc__body"><text class="cc__text">{{text}}</text></view>
+  <view wx:if="{{!manage}}" class="cc__foot">
+    <text class="cc__len">{{lengthLabel}}</text>
+    <view class="cc__actions">
+      <view wx:if="{{showReuse}}" class="cc__act cc__act--plain" catchtap="onReuse">同条件再生成</view>
+      <view wx:if="{{showEdit}}" class="cc__act cc__act--plain" catchtap="onEdit">编辑</view>
+      <view wx:if="{{showRewrite}}" class="cc__act cc__act--plain" catchtap="onRewrite">改写</view>
+      <view class="cc__act" catchtap="onCopy">复制</view>
+      <view class="cc__act {{favorited ? 'cc__act--on' : ''}}" catchtap="onFavorite">{{favorited ? '已收藏' : '收藏'}}</view>
+      <view class="cc__act" catchtap="onCard">做贺卡</view>
+    </view>
+  </view>
+</view>

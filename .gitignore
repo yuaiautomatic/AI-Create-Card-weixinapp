@@ -1,0 +1,9 @@
+node_modules/
+miniprogram_npm/
+.workbuddy/
+.slidep/
+*.docx
+*.pptx
+.wbapp_*
+*.miora
+AI祝福文案小程序项目汇报/

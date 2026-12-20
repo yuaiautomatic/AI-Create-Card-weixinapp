@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "写一句祝福",
+  "usingComponents": {
+    "option-group": "/components/option-group/option-group",
+    "copy-card": "/components/copy-card/copy-card",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

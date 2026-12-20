@@ -1,0 +1,76 @@
+<view class="page page--card">
+  <view class="card-head">
+    <text class="card-head__title">贺卡编辑器</text>
+    <text class="card-head__sub">选版式、边框与印章，分别编辑称呼、正文和署名，导出高清分享图或手机壁纸</text>
+  </view>
+
+  <card-preview text="{{text}}" target-label="{{targetLabel}}" scene-label="{{sceneLabel}}"
+    recipient-name="{{recipientName}}" signature="{{signature}}" date-text="{{dateText}}"
+    theme="{{theme}}" font-class="{{fontClass}}" font-size="{{fontSize}}" text-color="{{textColor}}"
+    texture="{{texture}}" ratio="{{ratio}}" layout="{{layout}}" frame="{{frame}}" stamp="{{stamp}}" />
+  <view class="overflow {{overflow ? 'overflow--warn' : ''}}">当前约 {{text.length}} 字，建议不超过 {{charLimit}} 字{{overflow ? '，请缩短正文或改用壁纸尺寸' : ''}}</view>
+
+  <view class="editor card">
+    <text class="editor__title">内容排版</text>
+    <view class="field-row">
+      <input class="field-input" placeholder="对方称呼" value="{{recipientName}}" maxlength="16" data-field="recipientName" bindinput="onFieldInput" />
+      <input class="field-input" placeholder="你的署名" value="{{signature}}" maxlength="16" data-field="signature" bindinput="onFieldInput" />
+    </view>
+    <textarea class="body-input" value="{{text}}" maxlength="500" data-field="text" bindinput="onFieldInput" placeholder="输入祝福正文" />
+    <input class="field-input field-input--full" value="{{dateText}}" maxlength="24" data-field="dateText" bindinput="onFieldInput" placeholder="日期文字" />
+  </view>
+
+  <view class="editor card">
+    <text class="editor__title">卡面风格</text>
+    <text class="option-label">版式</text>
+    <view class="option-row"><view wx:for="{{layouts}}" wx:key="value" class="option {{layout === item.value ? 'option--on' : ''}}" data-key="layout" data-value="{{item.value}}" bindtap="onOption">{{item.label}}</view></view>
+    <text class="option-label">主题</text>
+    <view class="option-row"><view wx:for="{{themes}}" wx:key="value" class="option {{theme === item.value ? 'option--on' : ''}}" data-key="theme" data-value="{{item.value}}" bindtap="onOption"><view class="theme-dot theme-dot--{{item.value}}"></view>{{item.label}}</view></view>
+    <text class="option-label">字体</text>
+    <view class="option-row"><view wx:for="{{fonts}}" wx:key="value" class="option {{fontClass === item.value ? 'option--on' : ''}}" data-key="fontClass" data-value="{{item.value}}" bindtap="onOption">{{item.label}}</view></view>
+    <text class="option-label">字号</text>
+    <view class="option-row"><view wx:for="{{fontSizes}}" wx:key="*this" class="option {{fontSize === item ? 'option--on' : ''}}" data-key="fontSize" data-value="{{item}}" bindtap="onOption">{{item}} px</view></view>
+    <text class="option-label">文字颜色</text>
+    <view class="option-row"><view wx:for="{{colors}}" wx:key="value" class="option {{textColor === item.value ? 'option--on' : ''}}" data-key="textColor" data-value="{{item.value}}" bindtap="onOption"><view class="color-dot" style="background: {{item.value}}"></view>{{item.label}}</view></view>
+    <text class="option-label">背景纹理</text>
+    <view class="option-row"><view wx:for="{{textures}}" wx:key="value" class="option {{texture === item.value ? 'option--on' : ''}}" data-key="texture" data-value="{{item.value}}" bindtap="onOption">{{item.label}}</view></view>
+    <text class="option-label">边框</text>
+    <view class="option-row"><view wx:for="{{frames}}" wx:key="value" class="option {{frame === item.value ? 'option--on' : ''}}" data-key="frame" data-value="{{item.value}}" bindtap="onOption">{{item.label}}</view></view>
+    <text class="option-label">印章</text>
+    <view class="option-row"><view wx:for="{{stamps}}" wx:key="value" class="option {{stamp === item.value ? 'option--on' : ''}}" data-key="stamp" data-value="{{item.value}}" bindtap="onOption">{{item.label}}</view></view>
+    <text class="option-label">导出尺寸</text>
+    <view class="option-row"><view wx:for="{{ratios}}" wx:key="value" class="option {{ratio === item.value ? 'option--on' : ''}}" data-key="ratio" data-value="{{item.value}}" bindtap="onOption">{{item.label}}</view></view>
+  </view>
+
+  <view class="editor card">
+    <view class="drafts__head" bindtap="onToggleSlots">
+      <text class="drafts__title">草稿箱（{{slots.length}}/6）</text>
+      <text class="drafts__toggle">{{showSlots ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{showSlots}}" class="drafts__body">
+      <view wx:if="{{!slots.length}}" class="drafts__empty">还没有保存的草稿，点下方「保存到草稿箱」即可保存当前卡面</view>
+      <view wx:for="{{slots}}" wx:key="id" class="draft-item {{item.active ? 'draft-item--active' : ''}}">
+        <view class="draft-item__info">
+          <text class="draft-item__name">{{item.name}}{{item.active ? ' · 当前' : ''}}</text>
+          <text class="draft-item__time">{{item.updatedAt}}</text>
+        </view>
+        <view class="draft-item__ops">
+          <view class="draft-item__btn" data-index="{{index}}" bindtap="onLoadSlot">载入</view>
+          <view class="draft-item__btn draft-item__btn--danger" data-index="{{index}}" bindtap="onDeleteSlot">删除</view>
+        </view>
+      </view>
+      <view class="drafts__new" bindtap="onNewDraft">新建空白草稿</view>
+      <text class="drafts__tip">草稿只保存在本机，最多保留 6 份；修改样式时当前编辑状态会自动保存。</text>
+    </view>
+  </view>
+
+  <view class="card-actions">
+    <view class="btn btn--primary" bindtap="onExport"><text>{{exporting ? '正在生成高清图片…' : '导出图片并保存到相册'}}</text></view>
+    <view class="btn btn--ghost secondary" bindtap="onSaveDraft">保存到草稿箱</view>
+    <view class="btn btn--ghost secondary" bindtap="onCopy">复制文案</view>
+    <button class="btn btn--ghost secondary share-button" open-type="share">分享给朋友</button>
+  </view>
+  <text class="card-tip">{{savedAt ? '当前编辑最近保存：' + savedAt + ' · 点右上角「…」可分享到朋友圈' : '修改样式会自动保存当前编辑状态，可保存到草稿箱'}}</text>
+</view>
+
+<canvas id="cardCanvas" type="2d" class="export-canvas" style="width: {{canvasWidth}}px; height: {{canvasHeight}}px;"></canvas>

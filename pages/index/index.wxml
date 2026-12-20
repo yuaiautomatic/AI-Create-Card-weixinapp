@@ -1,0 +1,186 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero__top">
+      <text class="hero__eyebrow">AI 祝福文案 · 智能推荐</text>
+      <view class="auth-pill {{signedIn ? 'auth-pill--on' : ''}}" bindtap="onLogin">
+        <text>{{loggingIn ? '登录中…' : (signedIn ? 'AI 已就绪' : '微信登录')}}</text>
+      </view>
+    </view>
+    <text class="hero__title">写一句刚好的祝福</text>
+    <text class="hero__sub">快速选择，或补充一点你们之间的故事</text>
+  </view>
+
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode === 'simple' ? 'mode-tab--on' : ''}}" data-mode="simple" bindtap="onModeTap">简单模式</view>
+    <view class="mode-tab {{mode === 'personal' ? 'mode-tab--on' : ''}}" data-mode="personal" bindtap="onModeTap">个性化模式</view>
+  </view>
+
+  <view wx:if="{{prefillTip}}" class="notice notice--ok">{{prefillTip}}</view>
+
+  <view class="panel card">
+    <option-group title="送给谁" options="{{targets}}" value="{{form.target}}" bind:change="onTargetChange" />
+    <view class="divider"></view>
+    <option-group title="什么场合" options="{{scenes}}" value="{{form.scene}}" bind:change="onSceneChange" />
+    <view class="divider"></view>
+    <option-group title="什么语气" options="{{styles}}" value="{{form.style}}" bind:change="onStyleChange" />
+    <view class="divider"></view>
+    <option-group title="文案长度" options="{{lengths}}" value="{{form.length}}" tip="约 35 / 70 / 120 字" bind:change="onLengthChange" />
+
+    <view wx:if="{{mode === 'personal'}}" class="personal">
+      <view class="personal__title">让文案更像“你写的”</view>
+      <view class="field-row">
+        <input class="field-input" placeholder="对方称呼（选填）" value="{{form.personal.recipientName}}" maxlength="16" data-field="recipientName" bindinput="onPersonalInput" />
+        <input class="field-input" placeholder="你的署名（选填）" value="{{form.personal.signature}}" maxlength="16" data-field="signature" bindinput="onPersonalInput" />
+      </view>
+      <option-group title="关系亲疏" options="{{relations}}" value="{{form.personal.relation}}" bind:change="onRelationChange" />
+      <option-group title="表达重点" options="{{intents}}" value="{{form.personal.intent}}" bind:change="onIntentChange" />
+      <textarea class="field-textarea" placeholder="共同经历或近期事件（选填，最多 120 字）" value="{{form.personal.memory}}" maxlength="120" data-field="memory" bindinput="onPersonalInput" />
+      <view class="field-row">
+        <input class="field-input" placeholder="必须包含，如：十年友谊" value="{{form.personal.mustInclude}}" maxlength="60" data-field="mustInclude" bindinput="onPersonalInput" />
+        <input class="field-input" placeholder="避免出现，如：煽情" value="{{form.personal.avoid}}" maxlength="60" data-field="avoid" bindinput="onPersonalInput" />
+      </view>
+      <view class="switch-row"><text>适当使用 Emoji</text><switch checked="{{form.personal.useEmoji}}" color="#2E9E84" data-field="useEmoji" bindchange="onPersonalSwitch" /></view>
+      <view class="switch-row"><text>尝试押韵</text><switch checked="{{form.personal.rhyme}}" color="#2E9E84" data-field="rhyme" bindchange="onPersonalSwitch" /></view>
+      <view class="switch-row"><text>适合朋友圈等公开场景</text><switch checked="{{form.personal.publicSafe}}" color="#2E9E84" data-field="publicSafe" bindchange="onPersonalSwitch" /></view>
+      <text class="privacy-tip">请勿填写手机号、证件号、密码等敏感信息；共同经历仅用于本次文案生成。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loginError}}" class="notice notice--warn">{{loginError}}</view>
+
+  <view class="results" wx:if="{{results.length && !loading}}">
+    <view class="results__head">
+      <view class="results__title-row">
+        <text class="results__title">为你筛选了 {{results.length}} 条</text>
+        <text class="source-badge">{{sourceText}}</text>
+      </view>
+      <text class="results__sub">{{summary}}</text>
+      <text wx:if="{{resultMeta.notice}}" class="results__notice">{{resultMeta.notice}}<text wx:if="{{resultMeta.rejectedCount}}"> · 已过滤 {{resultMeta.rejectedCount}} 条</text></text>
+      <view wx:if="{{resultMeta.authRequired && !signedIn}}" class="login-inline" bindtap="onLogin">微信登录后使用 AI 生成</view>
+    </view>
+
+    <copy-card wx:for="{{results}}" wx:key="id" id="copy-card-{{index}}"
+      title="{{item.title}}" text="{{item.text}}" style-label="{{item.styleLabel}}"
+      score="{{item.score}}" reason="{{item.reason}}" recommended="{{item.recommended}}"
+      length-label="{{item.lengthLabel}}" favorited="{{item.favorited}}" data-index="{{index}}"
+      bind:copy="onCopy" bind:favorite="onFavorite" bind:card="onCard" bind:rewrite="onRewrite" />
+
+    <view class="results__more" bindtap="onRegenerate" hover-class="results__more--hover">换一批（旧结果将记为跳过）</view>
+  </view>
+
+  <view class="skeleton" wx:elif="{{loading}}">
+    <view class="stage-card">
+      <view class="stage-dot"></view><text>{{stageText}}</text>
+    </view>
+    <view class="skeleton__item" wx:for="{{skeletonRows}}" wx:key="*this">
+      <view class="skeleton__line"></view><view class="skeleton__line skeleton__line--short"></view><view class="skeleton__line skeleton__line--mid"></view>
+    </view>
+  </view>
+
+  <empty-state wx:else title="还没有生成文案" desc="完成选择后一次生成 4 条，系统会检查、去重并按适合程度排序" />
+
+  <view class="share-row">
+    <button class="share-btn" open-type="share">把当前条件分享给朋友</button>
+    <text class="share-tip">好友打开后自动预填：{{summary}}</text>
+  </view>
+
+  <view class="history card" wx:if="{{history.length}}">
+    <view class="history__head" bindtap="onToggleHistory">
+      <text>最近生成（{{history.length}}）</text>
+      <text class="history__toggle">{{showHistory ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{showHistory}}" class="history__body">
+      <view class="history__item" wx:for="{{history}}" wx:key="id">
+        <view class="history__top">
+          <text class="history__summary">{{item.summary}}</text>
+          <text class="history__time">{{item.timeText}}</text>
+        </view>
+        <text class="history__preview">{{item.preview}}</text>
+        <text class="history__meta">{{item.sourceText}} · {{item.count}} 条</text>
+        <view class="history__ops">
+          <view class="history__op" data-index="{{index}}" bindtap="onHistoryReuse">再次使用</view>
+          <view class="history__op history__op--plain" data-index="{{index}}" bindtap="onHistoryRestore">恢复条件</view>
+          <view class="history__op history__op--danger" data-index="{{index}}" bindtap="onHistoryDelete">删除</view>
+        </view>
+      </view>
+      <view class="history__clear" bindtap="onHistoryClear">清空历史记录</view>
+      <text class="history__tip">历史只保存在本机，记录四个选择条件与生成结果，不保存个性化输入原文。</text>
+    </view>
+  </view>
+
+  <view class="stats card">
+    <view class="stats__head" bindtap="onToggleStats">
+      <text>本地统计与偏好</text><text class="stats__toggle">{{showStats ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{showStats}}" class="stats__body">
+      <view class="metric-grid">
+        <view class="metric"><text class="metric__value">{{stats.generationCount}}</text><text class="metric__label">生成次数</text></view>
+        <view class="metric"><text class="metric__value">{{stats.avgDuration}}</text><text class="metric__label">平均耗时</text></view>
+        <view class="metric"><text class="metric__value">{{stats.failureRate}}</text><text class="metric__label">模型失败率</text></view>
+        <view class="metric"><text class="metric__value">{{stats.regenerateRate}}</text><text class="metric__label">重新生成率</text></view>
+      </view>
+
+      <view class="stats-block" wx:if="{{stats.sourceTotal}}">
+        <text class="stats-block__title">结果来源占比（{{stats.sourceTotal}} 次）</text>
+        <view class="bar-row" wx:for="{{stats.sources}}" wx:key="key">
+          <text class="bar-row__label">{{item.label}}</text>
+          <view class="bar-row__track"><view class="bar-row__fill bar-row__fill--{{item.key}}" style="width: {{item.percent}}%"></view></view>
+          <text class="bar-row__value">{{item.percent}}% · {{item.count}}</text>
+        </view>
+      </view>
+
+      <view class="stats-block" wx:if="{{stats.rejects.length}}">
+        <text class="stats-block__title">被过滤原因（累计 {{stats.rejectTotal}} 条）</text>
+        <view class="bar-row" wx:for="{{stats.rejects}}" wx:key="label">
+          <text class="bar-row__label">{{item.label}}</text>
+          <view class="bar-row__track"><view class="bar-row__fill bar-row__fill--reject" style="width: {{item.width}}%"></view></view>
+          <text class="bar-row__value">{{item.count}}</text>
+        </view>
+      </view>
+
+      <view class="stats-block">
+        <text class="stats-block__title">近 7 天生成次数</text>
+        <view class="trend">
+          <view class="trend__col" wx:for="{{stats.trend}}" wx:key="key">
+            <text class="trend__count">{{item.count}}</text>
+            <view class="trend__track"><view class="trend__bar {{item.isToday ? 'trend__bar--today' : ''}}" style="height: {{item.height}}%"></view></view>
+            <text class="trend__label {{item.isToday ? 'trend__label--today' : ''}}">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="ops-row">
+        <text class="ops-chip">复制 {{stats.copyCount}}</text>
+        <text class="ops-chip">收藏 {{stats.favoriteCount}}</text>
+        <text class="ops-chip">改写 {{stats.rewriteCount}}</text>
+        <text class="ops-chip">跳过 {{stats.skipCount}}</text>
+      </view>
+
+      <view class="switch-row"><text>本地偏好学习</text><switch checked="{{behaviorEnabled}}" color="#2E9E84" bindchange="onToggleBehavior" /></view>
+      <text class="privacy-tip">行为统计只保存在本机，偏好学习默认关闭。清除操作不会影响收藏与贺卡草稿。</text>
+      <view class="stats__clear" bindtap="onClearStats">清除统计与偏好</view>
+    </view>
+  </view>
+</view>
+
+<view class="bar">
+  <text class="bar__summary">{{loading ? stageText : summary}}</text>
+  <view wx:if="{{loading}}" class="btn btn--ghost" bindtap="onCancel"><text>取消模型请求，使用本地生成</text></view>
+  <view wx:else class="btn btn--primary" bindtap="onGenerate" hover-class="btn--pressed"><text>生成并推荐 4 条祝福</text></view>
+</view>
+
+<view wx:if="{{rewriteOpen}}" class="sheet-mask" bindtap="onRewriteClose" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet__head">
+      <text class="sheet__title">改写第 {{rewriteIndex + 1}} 条</text>
+      <text class="sheet__close" bindtap="onRewriteClose">×</text>
+    </view>
+    <text class="sheet__sub">选择改写方向，只替换这一条，其他结果保持不变</text>
+    <view class="sheet__grid">
+      <view class="sheet__item" wx:for="{{rewriteDirections}}" wx:key="key" data-index="{{index}}" bindtap="onRewritePick">
+        <text class="sheet__label">{{item.label}}</text>
+        <text class="sheet__desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+</view>

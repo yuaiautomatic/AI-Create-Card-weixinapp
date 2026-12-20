@@ -1,0 +1,57 @@
+page {
+  background: #F5FAF8;
+  color: #23312D;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+/* 通用容器：底部留出固定操作条的高度 */
+.page {
+  min-height: 100vh;
+  padding: 16rpx 28rpx 220rpx;
+  box-sizing: border-box;
+}
+
+/* 卡片 */
+.card {
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  box-shadow: 0 10rpx 34rpx rgba(37, 96, 80, 0.06);
+}
+
+/* 主按钮 */
+.btn {
+  height: 96rpx;
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 31rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, #38C6A4 0%, #2E9E84 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12rpx 28rpx rgba(46, 158, 132, 0.28);
+}
+
+.btn--ghost {
+  background: #FFFFFF;
+  color: #2E9E84;
+  border: 2rpx solid #CFEDE4;
+}
+
+.btn--disabled {
+  background: #D9E7E2;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+/* 轻提示文字 */
+.muted {
+  color: #8A9A95;
+  font-size: 24rpx;
+}

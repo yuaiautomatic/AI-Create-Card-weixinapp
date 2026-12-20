@@ -1,0 +1,12 @@
+<view class="es">
+  <view class="es__mark">
+    <view class="es__dot"></view>
+    <view class="es__dot es__dot--mid"></view>
+    <view class="es__dot"></view>
+  </view>
+  <text class="es__title">{{title}}</text>
+  <text class="es__desc" wx:if="{{desc}}">{{desc}}</text>
+  <view class="es__action" wx:if="{{actionText}}" bindtap="onAction" hover-class="es__action--hover">
+    <text>{{actionText}}</text>
+  </view>
+</view>

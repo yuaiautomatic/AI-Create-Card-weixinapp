@@ -1,0 +1,50 @@
+.og {
+  padding: 4rpx 0;
+}
+
+.og__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.og__title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #23312D;
+  letter-spacing: 0.5rpx;
+}
+
+.og__tip {
+  font-size: 22rpx;
+  color: #9CAAA5;
+}
+
+.og__body {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 14rpx 26rpx;
+  margin: 0 16rpx 16rpx 0;
+  border-radius: 999rpx;
+  background: #F1F7F5;
+  color: #5E716B;
+  font-size: 26rpx;
+  line-height: 1.2;
+  border: 2rpx solid transparent;
+  transition: all 0.15s ease;
+}
+
+.chip--hover {
+  background: #E7F2EE;
+}
+
+.chip--on {
+  background: #E6F7F1;
+  border-color: #45C2A1;
+  color: #1F8E72;
+  font-weight: 600;
+}

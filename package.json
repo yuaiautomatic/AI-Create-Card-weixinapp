@@ -1,0 +1,9 @@
+{
+  "name": "blessing-copy-generator",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AI 节日生日祝福文案生成器",
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.7a7e653.202612091055"
+  }
+}

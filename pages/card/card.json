@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "贺卡编辑器",
+  "usingComponents": {
+    "card-preview": "/components/card-preview/card-preview"
+  }
+}

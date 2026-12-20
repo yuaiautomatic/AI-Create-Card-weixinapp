@@ -1,0 +1,90 @@
+<view class="page">
+  <view class="fav-head">
+    <view>
+      <text class="fav-head__title">我的收藏</text>
+      <text class="fav-head__sub">{{hasFilter ? '显示 ' + filteredCount + ' / ' + count + ' 条' : count + ' 条文案'}} · 只存在本机</text>
+    </view>
+    <view class="fav-head__ops" wx:if="{{count}}">
+      <view class="fav-head__btn" bindtap="onToggleManage" hover-class="fav-head__btn--hover"><text>{{manage ? '完成' : '管理'}}</text></view>
+      <view class="fav-head__clear" bindtap="onClear" hover-class="fav-head__clear--hover"><text>清空</text></view>
+    </view>
+  </view>
+
+  <block wx:if="{{count}}">
+    <view class="fav-tools card">
+      <view class="fav-search">
+        <text class="fav-search__icon">⌕</text>
+        <input class="fav-search__input" placeholder="搜索文案、对象或备注" value="{{keyword}}" confirm-type="search" bindinput="onSearchInput" />
+        <text wx:if="{{keyword}}" class="fav-search__clear" bindtap="onClearSearch">×</text>
+      </view>
+      <view class="fav-filters">
+        <picker mode="selector" range="{{targetOptions}}" value="{{targetIndex}}" data-kind="target" bindchange="onPickerChange">
+          <view class="fav-filter {{targetIndex ? 'fav-filter--on' : ''}}">{{targetOptions[targetIndex]}} ▾</view>
+        </picker>
+        <picker mode="selector" range="{{sceneOptions}}" value="{{sceneIndex}}" data-kind="scene" bindchange="onPickerChange">
+          <view class="fav-filter {{sceneIndex ? 'fav-filter--on' : ''}}">{{sceneOptions[sceneIndex]}} ▾</view>
+        </picker>
+        <picker mode="selector" range="{{styleOptions}}" value="{{styleIndex}}" data-kind="style" bindchange="onPickerChange">
+          <view class="fav-filter {{styleIndex ? 'fav-filter--on' : ''}}">{{styleOptions[styleIndex]}} ▾</view>
+        </picker>
+        <text wx:if="{{hasFilter}}" class="fav-reset" bindtap="onResetFilter">重置</text>
+      </view>
+    </view>
+
+    <view wx:if="{{manage}}" class="fav-manage">
+      <text class="fav-manage__all" bindtap="onSelectAll">{{allSelected ? '取消全选' : '全选'}}</text>
+      <text class="fav-manage__count">已选 {{selectedCount}} 条</text>
+      <view class="fav-manage__del {{selectedCount ? '' : 'fav-manage__del--disabled'}}" bindtap="onDeleteSelected">删除所选</view>
+    </view>
+
+    <view wx:if="{{editingId}}" class="fav-editor card">
+      <text class="fav-editor__title">编辑文案</text>
+      <textarea class="fav-editor__area" value="{{editDraft}}" maxlength="500" auto-height bindinput="onEditInput" placeholder="修改文案内容" />
+      <view class="fav-editor__foot">
+        <text class="fav-editor__count">{{editDraft.length}} / 500</text>
+        <view class="fav-editor__ops">
+          <view class="fav-editor__btn" bindtap="onEditCancel">取消</view>
+          <view class="fav-editor__btn fav-editor__btn--primary" bindtap="onEditSave">保存</view>
+        </view>
+      </view>
+    </view>
+
+    <copy-card
+      wx:for="{{items}}"
+      wx:key="id"
+      text="{{item.text}}"
+      meta="{{item.meta}}"
+      length-label="{{item.lengthLabel}}"
+      favorited="{{true}}"
+      manage="{{manage}}"
+      selected="{{item.selected}}"
+      show-rewrite="{{false}}"
+      show-reuse="{{true}}"
+      show-edit="{{true}}"
+      data-index="{{index}}"
+      bind:select="onSelect"
+      bind:copy="onCopy"
+      bind:favorite="onFavorite"
+      bind:card="onCard"
+      bind:edit="onEdit"
+      bind:reuse="onReuse"
+    />
+    <text class="fav-foot">{{manage ? '点卡片选中，可批量删除' : '点「已收藏」移出 · 「同条件再生成」会回到首页按原条件重写'}}</text>
+  </block>
+
+  <empty-state
+    wx:elif="{{filteredCount === 0 && hasFilter}}"
+    title="没有匹配的收藏"
+    desc="换个关键词，或清空对象、场景、风格筛选再试"
+    action-text="重置筛选"
+    bind:action="onResetFilter"
+  />
+
+  <empty-state
+    wx:else
+    title="收藏还是空的"
+    desc="在首页生成满意的文案后，点「收藏」就会出现在这里"
+    action-text="去写一条"
+    bind:action="onGoIndex"
+  />
+</view>

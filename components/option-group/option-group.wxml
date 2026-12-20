@@ -1,0 +1,20 @@
+<view class="og">
+  <view class="og__head">
+    <text class="og__title">{{title}}</text>
+    <text class="og__tip" wx:if="{{tip}}">{{tip}}</text>
+  </view>
+
+  <view class="og__body">
+    <view
+      class="chip {{item.value === value ? 'chip--on' : ''}}"
+      wx:for="{{options}}"
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onTap"
+      hover-class="chip--hover"
+      hover-stay-time="80"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+</view>

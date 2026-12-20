@@ -1,0 +1,24 @@
+<view class="cp cp--{{theme}} cp--ratio-{{ratio}} cp--layout-{{layout}}">
+  <view class="cp__texture cp__texture--{{texture}}"></view>
+  <view class="cp__ring cp__ring--a"></view><view class="cp__ring cp__ring--b"></view>
+  <view wx:if="{{layout === 'letter'}}" class="cp__paper"></view>
+  <view wx:if="{{frame && frame !== 'none'}}" class="cp__frame cp__frame--{{frame}}">
+    <view wx:if="{{frame === 'double'}}" class="cp__frame-inner"></view>
+  </view>
+  <view class="cp__inner cp__font--{{fontClass}}">
+    <view class="cp__top">
+      <text class="cp__to">致 {{recipientName || targetLabel || '珍贵的你'}}</text>
+      <text class="cp__tag" wx:if="{{sceneLabel}}">{{sceneLabel}}</text>
+    </view>
+    <view wx:if="{{layout === 'postcard'}}" class="cp__rule"></view>
+    <text wx:if="{{layout === 'classic'}}" class="cp__quote">“</text>
+    <text class="cp__text {{layout === 'postcard' ? 'cp__text--postcard' : ''}}" style="font-size: {{fontSize}}rpx; color: {{textColor}};">{{text}}</text>
+    <view class="cp__sign">
+      <text class="cp__signature">{{signature ? '—— ' + signature : ''}}</text>
+      <view class="cp__sign-right">
+        <view wx:if="{{stamp && stamp !== 'none'}}" class="cp__stamp">{{stamp}}</view>
+        <text class="cp__date" wx:if="{{dateText}}">{{dateText}}</text>
+      </view>
+    </view>
+  </view>
+</view>
